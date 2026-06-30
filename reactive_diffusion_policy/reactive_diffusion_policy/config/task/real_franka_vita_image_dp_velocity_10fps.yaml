@@ -1,0 +1,41 @@
+defaults:
+  - real_franka_env@_here_
+  - _self_
+
+name: real_franka_vita_image_dp_velocity_10fps
+
+image_shape: [3, 240, 320]
+dataset_path: data/franka_vita_rdp_velocity_zarr
+
+shape_meta: &shape_meta
+  obs:
+    external_img:
+      shape: ${task.image_shape}
+      type: rgb
+    left_robot_tcp_pose:
+      shape: [9]
+      type: low_dim
+    left_robot_gripper_width:
+      shape: [1]
+      type: low_dim
+  action:
+    shape: [7] # x_vel, y_vel, z_vel, R_vel, P_vel, Y_vel, gripper_target
+
+# Do not use the original RDP RealRunner for this task. The policy action is
+# VITA velocity command format and should be deployed through deploy_franka_vita_rdp.py.
+env_runner: null
+
+dataset:
+  _target_: reactive_diffusion_policy.dataset.real_image_tactile_dataset.RealImageTactileDataset
+  shape_meta: *shape_meta
+  dataset_path: ${task.dataset_path}
+  horizon: ${horizon}
+  pad_before: ${eval:'${dataset_obs_steps}-1+${n_latency_steps}'}
+  pad_after: ${eval:'${n_action_steps}-1'}
+  n_obs_steps: ${dataset_obs_steps}
+  n_latency_steps: ${n_latency_steps}
+  seed: 42
+  val_ratio: 0.02
+  max_train_episodes: null
+  delta_action: False
+  relative_action: False

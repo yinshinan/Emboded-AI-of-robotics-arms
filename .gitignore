@@ -1,0 +1,38 @@
+# local editor / agent logs
+.omx/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# virtual environments
+.venv/
+venv/
+env/
+reactive_diffusion_policy/.venv/
+
+# training outputs / logs
+outputs/
+logs/
+wandb/
+runs/
+reactive_diffusion_policy/outputs/
+
+# datasets / large files
+data/
+dataset/
+datasets/
+*.hdf5
+*.bag
+*.mp4
+*.avi
+*.zip
+*.tar
+*.tar.gz
+
+# model checkpoints
+*.ckpt
+*.pt
+*.pth
+*.onnx
+checkpoints/

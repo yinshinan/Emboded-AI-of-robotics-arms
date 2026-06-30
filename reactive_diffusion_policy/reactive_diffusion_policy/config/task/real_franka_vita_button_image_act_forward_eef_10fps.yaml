@@ -1,0 +1,40 @@
+defaults:
+  - real_franka_env@_here_
+  - _self_
+
+name: real_franka_vita_button_image_act_forward_eef_10fps
+
+image_shape: [3, 240, 320]
+dataset_path: /mnt/WD/yuhan_rdp/franka_vita_button_rdp_forward_eef_zarr
+
+shape_meta: &shape_meta
+  obs:
+    external_img:
+      shape: ${task.image_shape}
+      type: rgb
+    left_robot_tcp_pose:
+      shape: [9]
+      type: low_dim
+    left_robot_gripper_width:
+      shape: [1]
+      type: low_dim
+  action:
+    shape: [7] # forward eef velocity x,y,z,R,P,Y + gripper_target
+
+# Button ACT uses VITA's velocity backend; deploy through deploy_franka_vita_rdp.py.
+env_runner: null
+
+dataset:
+  _target_: reactive_diffusion_policy.dataset.real_image_tactile_dataset.RealImageTactileDataset
+  shape_meta: *shape_meta
+  dataset_path: ${task.dataset_path}
+  horizon: ${horizon}
+  pad_before: ${eval:'${dataset_obs_steps}-1+${n_latency_steps}'}
+  pad_after: ${eval:'${n_action_steps}-1'}
+  n_obs_steps: ${dataset_obs_steps}
+  n_latency_steps: ${n_latency_steps}
+  seed: 42
+  val_ratio: 0.02
+  max_train_episodes: null
+  delta_action: False
+  relative_action: False
